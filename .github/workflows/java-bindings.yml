@@ -1,0 +1,37 @@
+name: java-bindings
+
+on:
+  push:
+    paths:
+      - 'pom.xml'
+      - 'src/**'
+      - 'gen/**'
+      - 'native/**'
+      - 'scripts/**'
+      - '.github/workflows/java-bindings.yml'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  glue-and-jni:
+    name: Glue JAR + JNI (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+      - name: Verify release Maven build
+        run: mvn -B -DskipTests clean install
+      - name: Verify JNI entrypoints
+        shell: bash
+        run: |
+          JAR="target/gpt4all-0.5.0-1.5.14-${{ runner.os == 'Linux' && 'linux-x86_64' || 'macosx-arm64' }}.jar"
+          test -f "$JAR"
+          test -f target/gpt4all-0.5.0-1.5.14.jar

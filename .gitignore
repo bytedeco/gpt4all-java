@@ -1,0 +1,8 @@
+target/
+hs_err_pid*.log
+core.*
+*.class
+.DS_Store
+
+native/linux-x86_64/libggml-cuda.so
+*.jar
